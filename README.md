@@ -1,12 +1,12 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-dark.png"><img src="./assets/mark-light.png" width="46" height="46" align="absmiddle" alt=""></picture> YeShell -AI 原生终端
+# <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-dark.png"><img src="./assets/mark-light.png" width="46" height="46" align="absmiddle" alt=""></picture> YeShell
 
 **让日常运维和线上排障，变得更轻松、更踏实。**
 
 平时处理线上问题，最折腾人的往往不是故障本身，而是要在 SSH 终端、数据库客户端、Redis / Kafka 工具和网页版 AI 之间来回切换、反复复制日志。
 
-YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终端、数据库和中间件旁边，随时陪你读报错、看执行计划、理清排查方向；遇到拿不准的报错输出，划选文字右键点「询问含义」就能立刻看懂；一旦涉及删文件、清表、清缓存这类高风险操作，内置的风险审计还会主动替你踩一脚刹车。
+YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终端、数据库和中间件旁边，随时陪你读报错、多机联查、看执行计划、理清排查方向；遇到拿不准的报错输出，划选文字右键点「询问含义」就能立刻看懂；一旦涉及删文件、清表、清缓存这类高风险操作，内置的风险审计还会主动替你踩一脚刹车。
 
-**v1.0.0-beta.12 预发布版** · [全部版本][releases] · [问题反馈][issues]
+**v1.0.0-beta.13 预发布版** · [全部版本][releases] · [问题反馈][issues]
 
 [<img src="./assets/download-windows.png" width="158" height="54" alt="下载 Windows x64 安装包（EXE）">][win]
 [<img src="./assets/download-mac-arm.png" width="158" height="54" alt="下载 macOS Apple 芯片版（DMG）">][mac-arm]
@@ -28,36 +28,42 @@ YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终
 
 </details>
 
-下面通过 4 个常见的排障与运维场景，带你快速看看它平时是怎么帮忙的：
+下面通过 5 个常见的排障与运维场景，带你快速看看它平时是怎么帮忙的：
 
 ---
 
 ## 场景 1：Nginx 明明还在跑，怎么一访问就 502？
 
-遇到「服务看着是活的，接口却不通」的情况不用慌。直接在终端右侧问一句，AI 会结合你刚查出来的错误日志定位原因：Nginx 转发到本机 `8080` 时连接被拒了，先确认端口有没有进程在监听，连检查命令也一并给你备好了。
+遇到「服务看着是活的，接口却不通」的情况不用慌。直接在终端右侧问一句，AI 会结合你刚查出来的错误日志定位原因：Nginx 转发到本机 `8080` 时连接被拒了，先确认端口有没有进程在监听，连检查命令也一并备好；如果每一步都想先过目再跑，切到「逐条确认」模式即可。
 
 ![SSH 终端显示 Nginx 返回 502，右侧 AI 助手对照日志解释上游连接被拒绝，并给出检查 8080 监听的命令](./screenshots/ssh-diagnosis.png)
 
-| 让 AI 跑命令，每一步都先过你的眼 | 故障跨了网关和应用两台机器，放在一起查 |
+## 场景 2：K8s 集群有节点异常，三台机器一起联合排查
+
+线上故障常常牵涉好几台服务器，以前得在三四个黑框之间来回切、自己对着日志凑线索。现在打开「+ → 联合诊断」（或输入 `/diagnose`），直接把已连接的 SSH 主机一起勾上，填好问题就能在一个窗口里并发联查——所有检查都在后台独立 SSH 通道里静默运行，不会打断你前台正在用的终端。
+
+![联合诊断选择器同时勾选三台 SSH 节点，可分别备注业务标签、选择是否附带 Shell 上下文和审批策略](./screenshots/joint-diagnosis-targets.png)
+
+| 后台并发巡检，结论附带原始证据与行号 | 每步回执可展开核对，审批策略独立可控 |
 | :--- | :--- |
-| ![审批卡列出目标主机、只读诊断命令和仅批准本次按钮](./screenshots/command-approval.png) | ![联合诊断选择器同时选中入口网关和应用服务，并分别选择要提供的上下文](./screenshots/joint-diagnosis.png) |
-| 不想让 AI 自动执行？开启「逐条确认」后，每条命令都会先亮出目标主机和完整语句，确认无误点「仅批准本次」才会真正运行。 | 同一场故障牵涉多台服务器时，不用在几个黑框之间来回切着对时间。在「联合诊断」里同时勾上网关和应用窗口，让 AI 两边对照着找源头，每个窗口带哪些上下文都可以单独勾选。 |
+| ![联合诊断在三台节点上并发执行 kubectl、journalctl 与 systemctl 检查，汇总节点状态并附带带行号引用的终端快照](./screenshots/joint-diagnosis-results.png) | ![展开异常节点的 kubelet 日志回执并查看联合诊断独立的只读自动执行、逐条确认与完全控制策略](./screenshots/joint-diagnosis-permissions.png) |
+| 先查集群节点状态，定位到 `worker-01` 异常后，自动并发去各工作节点翻 `kubelet` 日志和服务状态。汇总结果会单独附上带采集时间和行号（如 `[T1:L4]`）的原始终端快照，还能在底部接着追问，不用重复跑命令。 | 每台机器跑了什么命令、返回什么输出、退出码是多少，展开卡片就能一目了然并一键复制。浮窗支持拖动、缩放、最大化与后台收起，并自带独立的「只读自动执行 / 逐条确认 / 完全控制」策略，只对本次选中的主机生效。 |
 
-*注：多窗口联合诊断需相应授权。*
+*注：多主机联合诊断需相应授权。*
 
-## 场景 2：只取最近 20 笔订单，为什么慢了快半秒？
+## 场景 3：只取最近 20 笔订单，为什么慢了快半秒？
 
 排查完应用直接切到数据库工作区（支持 MySQL、PostgreSQL、SQLite、SQL Server、Oracle）。把 `EXPLAIN` 执行计划交给旁边的数据库助手，很快就能看清慢在哪：为了取 20 条记录，全表扫描硬生生筛掉了 86 万行。助手会直接给出复合索引建议，方便你先去测试库验证效果。
 
 ![PostgreSQL 查询编辑器、执行计划与数据库助手并排展示，助手解释顺序扫描并给出待验证的复合索引建议](./screenshots/postgres-query-plan.png)
 
-## 场景 3：Kafka 积压了 8,420 条消息，先查哪台消费者？
+## 场景 4：Kafka 积压了 8,420 条消息，先查哪台消费者？
 
 打开中间件工作区点进 `orders-worker` 消费组，6 个分区里 5 个都是正常的，8,420 条积压全卡在 P2 一个分区上。配合右侧助手的分析，不用盲目重启整组服务，直接去排查负责 P2 的那台消费者是不是卡在某条异常消息上反复重试就行。
 
 ![Kafka 消费组的分区位点表显示 P2 积压 8420 条，其余五个分区为零，右边是中间件 AI 的排查建议](./screenshots/kafka-consumer-lag.png)
 
-## 场景 4：清理缓存、删表、清键值时，自动替你防呆兜底
+## 场景 5：清理缓存、删表、清键值时，自动替你防呆兜底
 
 线上操作最怕一时手滑，也怕清理命令误伤正在运行的服务。YeShell 在终端、数据库和中间件里都内置了独立的**风险分级审计与防呆保护**：常规只读检查可以顺畅放行，一旦碰到删除、清空、覆盖等高风险动作，哪怕开着自动模式也会强制拉响红色预警，交给你最后拍板。
 
@@ -98,8 +104,8 @@ YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终
 
 [releases]: https://github.com/yesifu/YeShell-releases/releases
 [issues]: https://github.com/yesifu/YeShell-releases/issues
-[version]: https://github.com/yesifu/YeShell-releases/releases/tag/v1.0.0-beta.12
-[win]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.12/yeshell-1.0.0-beta.12-setup-x64.exe
-[mac-arm]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.12/yeshell-1.0.0-beta.12-macos-arm64.dmg
-[mac-intel]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.12/yeshell-1.0.0-beta.12-macos-x64.dmg
-[linux]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.12/yeshell-1.0.0-beta.12-linux-x64.AppImage
+[version]: https://github.com/yesifu/YeShell-releases/releases/tag/v1.0.0-beta.13
+[win]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-setup-x64.exe
+[mac-arm]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-macos-arm64.dmg
+[mac-intel]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-macos-x64.dmg
+[linux]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-linux-x64.AppImage
