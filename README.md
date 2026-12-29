@@ -1,13 +1,8 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/mark-dark.png"><img src="./assets/mark-light.png" width="46" height="46" align="absmiddle" alt=""></picture> YeShell
 
-**让日常运维和线上排障，变得更轻松、更踏实。**
+YeShell 是一款带 AI 伙伴的 SSH 终端。刚发完版就报错？让它对着日志和 GitLab 里的代码一起查。上次折腾了一晚上才找到的办法，也可以留给下次值班的自己。
 
-平时处理线上问题，最折腾人的往往不是故障本身，而是要在 SSH 终端、数据库客户端、Redis / Kafka 工具和网页版 AI 之间来回切换、反复复制日志。
-
-YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终端、数据库和中间件旁边，随时陪你读报错、多机联查、看执行计划、理清排查方向；遇到拿不准的报错输出，划选文字右键点「询问含义」就能立刻看懂；一旦涉及删文件、清表、清缓存这类高风险操作，内置的风险审计还会主动替你踩一脚刹车。\
-**内测反馈交流QQ群：1058294074**
-
-**v1.0.0-beta.13 预发布版** · [全部版本][releases] · [问题反馈][issues]
+**下载 v1.0.0-beta.14 预发布版** · [全部版本][releases] · [反馈][issues] · 内测交流 QQ 群 **1058294074**
 
 [<img src="./assets/download-windows.png" width="158" height="54" alt="下载 Windows x64 安装包（EXE）">][win]
 [<img src="./assets/download-mac-arm.png" width="158" height="54" alt="下载 macOS Apple 芯片版（DMG）">][mac-arm]
@@ -29,19 +24,92 @@ YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终
 
 </details>
 
-下面通过 5 个常见的排障与运维场景，带你快速看看它平时是怎么帮忙的：
+[Q 版伙伴](#今晚选个-q-版伙伴一起值班) · [GitLab 联查](#刚发完版就报-502打开-gitlab-一起查) · [记忆 Agent](#陪你成长的记忆-agent) · [日常排障](#日常排障)
 
----
+## 今晚，选个 Q 版伙伴一起值班
 
-## 场景 1：Nginx 明明还在跑，怎么一访问就 502？
+![六位 YeShell 伙伴轮流做出开心、思考、紧张、施法和跺脚的动作](./assets/companions.webp)
 
-遇到「服务看着是活的，接口却不通」的情况不用慌。直接在终端右侧问一句，AI 会结合你刚查出来的错误日志定位原因：Nginx 转发到本机 `8080` 时连接被拒了，先确认端口有没有进程在监听，连检查命令也一并备好；如果每一步都想先过目再跑，切到「逐条确认」模式即可。
+刚开始学 Linux，想弄懂 `ss -lnt` 里的每个字母？让「冒失的垂耳兔」慢慢讲给你听。半夜收到告警，找「值夜的雪鸮」一起翻日志。碰上慢查询，就换「守库的玄龟」来读执行计划。
+
+打开 **AI 设置 → 通用 → 角色**，就能从 **11 个角色**里挑一位。她会歪着头想问题，碰到高风险命令会紧张得冒汗，命令跑成功了还会开心地跳一下。
+
+![YeShell 选择 AI 职业界面，展示运维工程师「值夜的雪鸮」的立绘、专长和各个职业的 Q 版形象](./screenshots/companion-gallery.webp)
+
+<details>
+<summary>空闲时点一下她试试。要是连点三下呢？</summary>
+
+选好喜欢的角色，点「确认选择」，再打开终端里的 AI 助手。闲下来摸摸头，她会送你一颗爱心。要是连点三下，小心她气得跺脚。
+
+![SSH 里点了一下值夜的雪鸮，AI 侧栏里的 Q 版伙伴跳起来冒出一颗爱心](./screenshots/ssh-companion.png)
+
+喜欢原来的小机器人？右键点终端里的 AI 助手入口，打开「经典模式」就能见到它。关掉经典模式，刚才选的伙伴就回来了。
+
+</details>
+
+## 刚发完版就报 502，打开 GitLab 一起查
+
+> 网关和结算服务这次都发了版。帮我对照这两个版本和刚才的日志，看看请求断在哪儿了。
+
+连上 GitLab.com 或公司自建的 GitLab，在终端助手里点 **＋ → 关联代码仓库**。网关和结算服务分两个仓库维护，给它们各自选好线上跑的版本就行。
+
+助手对照了网关 `v1.6.0`、结算服务 `v2.8.1` 和终端里的启动日志，发现网关找对了服务，可 Service 把请求转到了 **8080**，应用却在监听 **8081**。
+
+![终端左侧是 502 日志和应用监听端口，右侧助手对照两个 GitLab 仓库的发布标签，发现 8080 和 8081 对不上](./screenshots/gitlab-cross-repo.png)
+
+<details>
+<summary>想看看是哪一行配错了？点开 GitLab 仓库，直接问助手</summary>
+
+在 **连接 → 代码仓库 → 新建 Git 连接** 里选 GitLab。打开仓库后，可以选分支、标签或某次提交，浏览文件、预览 Markdown，也能翻到单个文件的提交历史。
+
+打开「AI 对话」，问一句「这两份 YAML 里的端口对得上吗？」助手会告诉你从哪儿查起。这次是 `service.yaml` 第 17 行和 `deployment.yaml` 第 19 行。
+
+![GitLab 仓库浏览器打开 checkout-api 的 v2.8.1 标签，助手列出两份 YAML 的文件路径与行号](./screenshots/gitlab.png)
+
+也支持 GitHub、GitHub Enterprise、Gitea 和通过 HTTPS 或 SSH 直连单个仓库。仓库工具只读。浏览文件时不会自动发送代码，提问后助手按需读取的目录和文件内容会发给所选模型。在终端里选「逐条确认」，每次读取前都能先核对仓库、版本和路径。
+
+</details>
+
+## 陪你成长的记忆 Agent
+
+上次值班，归档盘明明还有空间，却怎么也写不进文件。你查了半天才发现，小文件太多，把 inode 用光了。于是你让 **YeShell PRO** 的记忆 Agent 记住自己的排查习惯，**看完 `df -h`，再看一眼 `df -i`。**
+
+过了几天，另一台服务器也报了 `No space left on device`。这次你问「明明还剩 61G，为什么又写不进去了？」伙伴想起了你上次的排查顺序，帮你在输出里找到了 `IFree = 0`。点开回复里的记忆标记，还能看到它参考了哪条经验。
+
+![归档服务器还剩 61G，终端助手展开「我的磁盘排查顺序」，结合 df -i 的结果解释 inode 已耗尽](./screenshots/memory-recall.png)
+
+你也可以让伙伴从平时的终端对话里整理经验。在 **AI 设置 → 记忆** 里，「自动记住」和「回答时参考记忆」可以分开设置。想自己挑哪些值得留下，就只开后一个，手动记下你验证过的办法。
+
+<details>
+<summary>试着存下第一条经验，看看助手都记住了什么</summary>
+
+把这条消息发到终端旁的 **AI 输入框**，就能存成一条个人排查手册，换台主机也能用。
+
+```text
+/remember user runbook 我的磁盘排查顺序: 磁盘还有空间却写不进文件时，先对照 df -h 和 df -i，再找小文件最多的目录。
+```
+
+只适用于某台主机的端口约定，可以记在对应的连接配置下。临时排查的线索也可以只留在当前会话里。
+
+点「查看记忆」，就能核对每一条的来源、上次使用时间和使用次数。觉得有用的可以确认，已经过时的可以归档，以后需要还能恢复。
+
+![记忆管理页展开个人运行手册，显示来源片段、上次使用时间和使用次数，顶部可切换已记住、待确认和已归档](./screenshots/ops-memory.png)
+
+记忆保存在本机。自动整理时，相关对话和终端片段会发送给你选的模型。回答时，模型会收到这次用到的记忆。关联了代码仓库的那轮对话会跳过自动整理。
+
+</details>
+
+## 日常排障
+
+### Nginx 明明还在跑，怎么一访问就 502？
+
+碰到看不懂的报错，选中那几行，右键点「询问含义」。想接着查，就在旁边问助手「我该先看哪儿？」这次日志里写着连接本机 `8080` 时被拒绝了。助手建议先查有没有进程在监听，连检查命令也写好了。
 
 ![SSH 终端显示 Nginx 返回 502，右侧 AI 助手对照日志解释上游连接被拒绝，并给出检查 8080 监听的命令](./screenshots/ssh-diagnosis.png)
 
-## 场景 2：K8s 集群有节点异常，三台机器一起联合排查
+### K8s 集群有节点异常，三台机器一起查
 
-线上故障常常牵涉好几台服务器，以前得在三四个黑框之间来回切、自己对着日志凑线索。现在打开「+ → 联合诊断」（或输入 `/diagnose`），直接把已连接的 SSH 主机一起勾上，填好问题就能在一个窗口里并发联查——所有检查都在后台独立 SSH 通道里静默运行，不会打断你前台正在用的终端。
+打开「＋ → 联合诊断」或输入 `/diagnose`，勾上已经连好的三台 SSH 主机，问一句「哪个节点出了问题？帮我查查 kubelet。」助手会通过独立的 SSH 通道在后台同时检查，你手里的终端还可以照常用。
 
 ![联合诊断选择器同时勾选三台 SSH 节点，可分别备注业务标签、选择是否附带 Shell 上下文和审批策略](./screenshots/joint-diagnosis-targets.png)
 
@@ -52,21 +120,23 @@ YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终
 
 *注：多主机联合诊断需相应授权。*
 
-## 场景 3：只取最近 20 笔订单，为什么慢了快半秒？
+### 只取最近 20 笔订单，为什么等了快半秒？
 
-排查完应用直接切到数据库工作区（支持 MySQL、PostgreSQL、SQLite、SQL Server、Oracle）。把 `EXPLAIN` 执行计划交给旁边的数据库助手，很快就能看清慢在哪：为了取 20 条记录，全表扫描硬生生筛掉了 86 万行。助手会直接给出复合索引建议，方便你先去测试库验证效果。
+把 PostgreSQL 的 `EXPLAIN` 执行计划贴给数据库助手，问问这条 SQL 慢在哪儿。原来它扫了一遍整张表，光是不符合条件的记录就读了 86 万多行。助手给了个按账户和时间建索引的草稿，你可以先拿到测试库试试。
+
+数据库工作区也支持 MySQL、SQLite、SQL Server 和 Oracle。
 
 ![PostgreSQL 查询编辑器、执行计划与数据库助手并排展示，助手解释顺序扫描并给出待验证的复合索引建议](./screenshots/postgres-query-plan.png)
 
-## 场景 4：Kafka 积压了 8,420 条消息，先查哪台消费者？
+### Kafka 积压了 8,420 条消息，先查哪个消费者？
 
-打开中间件工作区点进 `orders-worker` 消费组，6 个分区里 5 个都是正常的，8,420 条积压全卡在 P2 一个分区上。配合右侧助手的分析，不用盲目重启整组服务，直接去排查负责 P2 的那台消费者是不是卡在某条异常消息上反复重试就行。
+点开 `orders-worker` 消费组，六个分区里有五个已经追平，8,420 条积压全在 P2。助手建议先翻负责 P2 的消费者日志，看看它是不是一直在重试同一条消息。
 
 ![Kafka 消费组的分区位点表显示 P2 积压 8420 条，其余五个分区为零，右边是中间件 AI 的排查建议](./screenshots/kafka-consumer-lag.png)
 
-## 场景 5：清理缓存、删表、清键值时，自动替你防呆兜底
+### 要删文件、清缓存，能先让我看一眼吗？
 
-线上操作最怕一时手滑，也怕清理命令误伤正在运行的服务。YeShell 在终端、数据库和中间件里都内置了独立的**风险分级审计与防呆保护**：常规只读检查可以顺畅放行，一旦碰到删除、清空、覆盖等高风险动作，哪怕开着自动模式也会强制拉响红色预警，交给你最后拍板。
+可以。在终端里选「逐条确认」，每条命令都要等你点头才会执行。选「只读自动执行」，常规只读检查可以自动跑，涉及删除或覆盖的高风险命令仍会请你确认。若选择「完全控制」，终端助手也能自动执行高风险命令。
 
 比如清理服务器 `/tmp` 目录时，AI 会先核对进程状态，分清哪些是能删的构建残留、哪些是绝不能动的系统目录（如 `.X11-unix`、`systemd-private-*`），并在真正执行 `rm -rf` 前弹出**高风险拦截卡**：
 
@@ -92,21 +162,22 @@ YeShell 把这些日常工作放进了同一个桌面端里：AI 助手就在终
 | ![浅色主题的连接中心按组列出网关、应用和后台节点](./screenshots/connections.png) | ![在 SSH 会话中打开 SFTP 浏览远端日志目录](./screenshots/sftp-logs.png) |
 | 不管是 SSH 主机、跳板机、RDP 远程桌面、串口，还是数据库和中间件，都可以按业务分组管起来，不用记一串 IP，点开就能连。 | 在终端里刚定位到问题日志，想拉下来细看或发给同事，不用再额外打开传输软件，点开右侧 SFTP 面板勾选文件就能下载，删除远端文件也有防误删确认。 |
 
-| Redis 键值浏览：状态与过期时间一目了然 | 本地运维记忆：查明白的坑，存成自己的手册 |
-| :--- | :--- |
-| ![Redis 工作区选中一笔演示订单，展示哈希字段和剩余生存时间](./screenshots/redis-order.png) | ![本地记忆列表保存了网关 502 排查手册和测试环境的监听端口](./screenshots/ops-memory.png) |
-| 不用进命令行反复手敲 `HGETALL` 和 `TTL`。按目录树点开键名，字段内容、数据类型和剩余过期时间清清楚楚，临时改个值也会先提示确认。 | 好不容易折腾清楚的故障排查顺序、端口约定和常用步骤，可以随手存进本地记忆（数据只保存在你本机）。下次遇到同类问题，翻出来就能照着查。 |
+### 这笔订单还会在 Redis 里留多久？
+
+在左边展开订单键，右边就能看到订单状态、金额和剩余时间。这笔订单的 TTL 是 900 秒，也就是再过 15 分钟缓存就会过期。
+
+![Redis 工作区选中一笔演示订单，展示哈希字段和剩余的 900 秒 TTL](./screenshots/redis-order.png)
 
 ---
 
 直接下载：[Windows (EXE)][win] · [macOS Apple 芯片 (DMG)][mac-arm] · [macOS Intel (DMG)][mac-intel] · [Linux (AppImage)][linux] · [全部版本][releases]
 
-*支持接入主流云端大模型与本地 Ollama / vLLM 等 OpenAI 兼容接口。文中截图均取自 YeShell 中文界面（点击可查看大图），里面的主机、日志和业务数据均为演示用虚构数据。使用中遇到问题或有任何建议，欢迎来 [Issues][issues] 交流。*
+*支持接入主流云端大模型与本地 Ollama / vLLM 等 OpenAI 兼容接口。截图取自 YeShell 中文界面，主机、仓库、日志、记忆和 AI 对话均为演示数据。遇到问题或有建议，欢迎来 [Issues][issues] 交流。*
 
 [releases]: https://github.com/yesifu/YeShell-releases/releases
 [issues]: https://github.com/yesifu/YeShell-releases/issues
-[version]: https://github.com/yesifu/YeShell-releases/releases/tag/v1.0.0-beta.13
-[win]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-setup-x64.exe
-[mac-arm]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-macos-arm64.dmg
-[mac-intel]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-macos-x64.dmg
-[linux]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.13/yeshell-1.0.0-beta.13-linux-x64.AppImage
+[version]: https://github.com/yesifu/YeShell-releases/releases/tag/v1.0.0-beta.14
+[win]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.14/yeshell-1.0.0-beta.14-setup-x64.exe
+[mac-arm]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.14/yeshell-1.0.0-beta.14-macos-arm64.dmg
+[mac-intel]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.14/yeshell-1.0.0-beta.14-macos-x64.dmg
+[linux]: https://github.com/yesifu/YeShell-releases/releases/download/v1.0.0-beta.14/yeshell-1.0.0-beta.14-linux-x64.AppImage
